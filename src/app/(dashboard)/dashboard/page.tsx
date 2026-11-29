@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import DashboardLoading from "./loading";
 
 export default async function DashboardPage() {
+
   return (
     <div>
       <h1 className="mb-8 text-2xl font-bold">Dashboard</h1>

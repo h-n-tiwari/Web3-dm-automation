@@ -17,6 +17,7 @@ export const getSubscriptionContract = (
 };
 
 // Use the signer for subscribe() and owner-only withdraw().
+
 export function getSubscriptionContractWithSigner(
   signer: ethers.JsonRpcSigner,
 ): ethers.Contract {
