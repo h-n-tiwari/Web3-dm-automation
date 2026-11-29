@@ -1,16 +1,15 @@
-import Button from "@/components/button";
-import Dashboard from "@/components/dashboard";
-import Footer from "@/components/footer";
-import Navbar from "@/components/navbar";
+import Login from "@/components/login";
+// import PricingCards from "@/components/pricing-cards";
 import Image from "next/image";
 
 export default function Home() {
   return (
     <>
-      <Navbar />
-      <Dashboard />
-      <Button />
-      <Footer />
+      <Login />
+      {/* <PricingCards /> */}
+
+      
+
     </>
   );
 }

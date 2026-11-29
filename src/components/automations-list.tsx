@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type SubmitEvent } from "react";
+import { useState } from "react";
 import axios from "axios";
 
-type Automation = {
+interface Automation {
   id: string;
   name: string;
   platform: string;
@@ -11,7 +11,7 @@ type Automation = {
   dmMessage: string;
   isActive: boolean;
   createdAt: Date;
-};
+}
 
 // Handling Axios Errors
 function getErrorMessage(error: unknown, fallback: string): string {
@@ -38,7 +38,7 @@ export default function AutomationsList({
   const [dmMessage, setDmMessage] = useState<string>("");
 
   // CREATE - POST
-  async function handleCreate(e: SubmitEvent<HTMLFormElement>) {
+  async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError("");

@@ -12,92 +12,80 @@ type CreateAutomationBody = Pick<
 
 function serverError(method: string, error: unknown): Response {
   console.error(`[automations] ${method} failed`, error);
-  return NextResponse.json(
-    { error: "Internal server error" },
-    { status: 500 }
-  );
+  return NextResponse.json({ error: "Internal server error" }, { status: 500 });
 }
 
-export const GET = withWalletAuth(
-  async (_req, session): Promise<Response> => {
-    try {
-      const automations = await prisma.automation.findMany({
-        where: { userId: session.user.id },
-        orderBy: { createdAt: "desc" },
-      });
+export const GET = withWalletAuth(async (_req, session): Promise<Response> => {
+  try {
+    const automations = await prisma.automation.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: "desc" },
+    });
 
-      return NextResponse.json(automations);
-    } catch (error) {
-      return serverError("GET", error);
-    }
+    return NextResponse.json(automations);
+  } catch (error) {
+    return serverError("GET", error);
   }
-);
+});
 
-export const POST = withWalletAuth(
-  async (req, session): Promise<Response> => {
-    try {
-      const userId = session.user.id;
-      const plan = await getUserPlan(userId);
+export const POST = withWalletAuth(async (req, session): Promise<Response> => {
+  try {
+    const userId = session.user.id;
+    const plan = await getUserPlan(userId);
 
-      if (plan === "free") {
-        const count = await prisma.automation.count({ where: { userId } });
+    if (plan === "free") {
+      const count = await prisma.automation.count({ where: { userId } });
 
-        if (count >= FREE_AUTOMATION_LIMIT) {
-          return NextResponse.json(
-            {
-              error: `Free plan allows a maximum of ${FREE_AUTOMATION_LIMIT} automations.`,
-            },
-            { status: 403 }
-          );
-        }
-      }
-
-      let body: Partial<CreateAutomationBody> | null;
-      try {
-        body = await req.json();
-      } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
-
+      if (count >= FREE_AUTOMATION_LIMIT) {
         return NextResponse.json(
-          { error: "Invalid JSON body" },
-          { status: 400 }
+          {
+            error: `Free plan allows a maximum of ${FREE_AUTOMATION_LIMIT} automations.`,
+          },
+          { status: 403 },
         );
       }
-
-      const { name, platform, trigger, dmMessage } = body ?? {};
-
-      if (!name || !platform || !trigger || !dmMessage) {
-        return NextResponse.json({ error: "Missing fields" }, { status: 400 });
-      }
-
-      const account = await prisma.account.findFirst({
-        where: { userId, providerId: "twitter" },
-      });
-
-      if (!account?.accessToken) {
-        return NextResponse.json(
-          { error: "Twitter account not connected" },
-          { status: 400 }
-        );
-      }
-
-      const automation = await prisma.automation.create({
-        data: { userId, name, platform, trigger, dmMessage },
-      });
-
-      return NextResponse.json(automation, { status: 201 });
-    } catch (error) {
-      return serverError("POST", error);
     }
+
+    let body: Partial<CreateAutomationBody> | null;
+    try {
+      body = await req.json();
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const { name, platform, trigger, dmMessage } = body ?? {};
+
+    if (!name || !platform || !trigger || !dmMessage) {
+      return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+    }
+
+    const account = await prisma.account.findFirst({
+      where: { userId, providerId: "twitter" },
+    });
+
+    if (!account?.accessToken) {
+      return NextResponse.json(
+        { error: "Twitter account not connected" },
+        { status: 400 },
+      );
+    }
+
+    const automation = await prisma.automation.create({
+      data: { userId, name, platform, trigger, dmMessage },
+    });
+
+    return NextResponse.json(automation, { status: 201 });
+  } catch (error) {
+    return serverError("POST", error);
   }
-);
+});
+
 export const DELETE = withWalletAuth(
   async (req, session): Promise<Response> => {
     try {
-      const result = await getOwnedAutomation(
-        req,
-        session.user.id
-      );
+      const result = await getOwnedAutomation(req, session.user.id);
 
       if (!result.success) {
         return result.response;
@@ -113,40 +101,34 @@ export const DELETE = withWalletAuth(
 
       return NextResponse.json(
         { error: "Failed to delete automation" },
-        { status: 500 }
+        { status: 500 },
       );
     }
-  }
+  },
 );
 
+export const PATCH = withWalletAuth(async (req, session): Promise<Response> => {
+  try {
+    const result = await getOwnedAutomation(req, session.user.id);
 
-export const PATCH = withWalletAuth(
-  async (req, session): Promise<Response> => {
-    try {
-      const result = await getOwnedAutomation(
-        req,
-        session.user.id
-      );
-
-      if (!result.success) {
-        return result.response;
-      }
-
-      const updated = await prisma.automation.update({
-        where: { id: result.automation.id },
-        data: {
-          isActive: !result.automation.isActive,
-        },
-      });
-
-      return NextResponse.json(updated);
-    } catch (error) {
-      console.error("PATCH automation error:", error);
-
-      return NextResponse.json(
-        { error: "Failed to update automation" },
-        { status: 500 }
-      );
+    if (!result.success) {
+      return result.response;
     }
+
+    const updated = await prisma.automation.update({
+      where: { id: result.automation.id },
+      data: {
+        isActive: !result.automation.isActive,
+      },
+    });
+
+    return NextResponse.json(updated);
+  } catch (error) {
+    console.error("PATCH automation error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to update automation" },
+      { status: 500 },
+    );
   }
-);
+});
