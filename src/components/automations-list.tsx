@@ -99,14 +99,14 @@ export default function AutomationsList({
       {/* New Automation Button */}
       <button
         onClick={() => setShowForm(!showForm)}
-        className="mb-6 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium hover:bg-indigo-500 transition"
+        className="mb-6 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 transition"
       >
         {showForm ? "Cancel" : "New Automation"}
       </button>
 
       {/* Display Errors */}
       {error && (
-        <p role="alert" className="mb-4 text-sm text-red-400">
+        <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       )}
@@ -115,7 +115,7 @@ export default function AutomationsList({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="mb-8 rounded-xl border border-gray-800 bg-gray-900 p-6 flex flex-col gap-4"
+          className="mb-8 rounded-xl border border-card-border bg-card-bg p-6 flex flex-col gap-4"
         >
           <h2 className="text-lg font-semibold">New Automation</h2>
 
@@ -125,7 +125,7 @@ export default function AutomationsList({
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm outline-none focus:border-indigo-500"
+            className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
           <input
@@ -134,7 +134,7 @@ export default function AutomationsList({
             value={trigger}
             onChange={(e) => setTrigger(e.target.value)}
             required
-            className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm outline-none focus:border-indigo-500"
+            className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
           <textarea
@@ -143,13 +143,13 @@ export default function AutomationsList({
             onChange={(e) => setDmMessage(e.target.value)}
             rows={3}
             required
-            className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm outline-none focus:border-indigo-500"
+            className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
           <button
             type="submit"
             disabled={loading}
-            className="self-start rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium hover:bg-indigo-500 transition disabled:opacity-50"
+            className="self-start rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 transition disabled:opacity-50"
           >
             {loading ? "Creating..." : "Create Automation"}
           </button>
@@ -158,7 +158,7 @@ export default function AutomationsList({
 
       {/* Automations List */}
       {automations.length === 0 ? (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-10 text-center text-gray-400">
+        <div className="rounded-xl border border-card-border bg-card-bg p-10 text-center text-muted">
           No automations yet. Create your first one above.
         </div>
       ) : (
@@ -166,17 +166,17 @@ export default function AutomationsList({
           {automations.map((automation) => (
             <div
               key={automation.id}
-              className="flex items-center justify-between rounded-xl border border-gray-800 bg-gray-900 p-5"
+              className="flex items-center justify-between rounded-xl border border-card-border bg-card-bg p-5"
             >
               <div>
                 <p className="font-medium">{automation.name}</p>
-                <p className="mt-1 text-sm text-gray-400">
+                <p className="mt-1 text-sm text-muted">
                   Trigger:{" "}
-                  <span className="text-gray-300">{automation.trigger}</span>
+                  <span className="text-foreground">{automation.trigger}</span>
                 </p>
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-muted">
                   Message:{" "}
-                  <span className="text-gray-300">{automation.dmMessage}</span>
+                  <span className="text-foreground">{automation.dmMessage}</span>
                 </p>
               </div>
 
@@ -186,8 +186,8 @@ export default function AutomationsList({
                   onClick={() => handleToggle(automation.id)}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     automation.isActive
-                      ? "bg-green-500/10 text-green-400 hover:bg-green-500/20"
-                      : "bg-gray-700 text-gray-400 hover:bg-gray-600"
+                      ? "bg-green-500/10 text-green-800 hover:bg-green-500/20 dark:text-green-400"
+                      : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
                   }`}
                 >
                   {automation.isActive ? "Active" : "Inactive"}
@@ -196,7 +196,7 @@ export default function AutomationsList({
                 {/* Delete */}
                 <button
                   onClick={() => handleDelete(automation.id)}
-                  className="rounded-lg border border-gray-700 px-3 py-1 text-xs text-red-400 hover:border-red-500 hover:bg-red-500/10 transition"
+                  className="rounded-lg border border-card-border px-3 py-1 text-xs text-red-700 dark:text-red-400 hover:border-red-500 hover:bg-red-500/10 transition"
                 >
                   Delete
                 </button>

@@ -47,7 +47,7 @@ export default function Login() {
           className="absolute -inset-0.5 rounded-3xl bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-cyan-400 opacity-60 blur transition duration-500 group-hover:opacity-100"
         />
 
-        <div className="relative rounded-3xl border border-white/10 bg-black p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="relative rounded-3xl border border-card-border bg-card-bg p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           {/* Logo badge */}
           <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center">
             <span
@@ -72,10 +72,10 @@ export default function Login() {
 
           {/* Heading */}
           <div className="mb-8 text-center">
-            <h1 className="bg-gradient-to-r from-white via-fuchsia-200 to-cyan-200 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+            <h1 className="bg-gradient-to-r from-indigo-700 via-fuchsia-700 to-cyan-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl dark:from-white dark:via-fuchsia-200 dark:to-cyan-200">
               Welcome back
             </h1>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-muted">
               Sign in to continue to your dashboard
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function Login() {
             onClick={handleGoogleSignIn}
             disabled={loading}
             aria-busy={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl bg-mist-100 px-5 py-3.5 text-base font-semibold text-slate-900 shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+            className="flex w-full items-center justify-center gap-3 rounded-xl bg-mist-100 px-5 py-3.5 text-base font-semibold text-slate-900 shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-card-bg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
           >
             {loading ? (
               <svg
@@ -136,7 +136,7 @@ export default function Login() {
           {error && (
             <p
               role="alert"
-              className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -156,10 +156,10 @@ export default function Login() {
           )}
 
           {/* Footer */}
-          <div className="mt-8 flex items-center gap-3 text-xs text-slate-500">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+          <div className="mt-8 flex items-center gap-3 text-xs text-muted">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-foreground/15" />
             <span>Secured with Google sign-in</span>
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-foreground/15" />
           </div>
         </div>
       </div>

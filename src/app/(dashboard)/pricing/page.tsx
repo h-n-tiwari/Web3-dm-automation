@@ -22,9 +22,9 @@ async function PricingContent() {
 
   return (
     <>
-      <p className="mb-8 text-gray-400">
+      <p className="mb-8 text-muted">
         You are currently on the{" "}
-        <span className="font-semibold text-white capitalize">{plan}</span>{" "}
+        <span className="font-semibold text-foreground capitalize">{plan}</span>{" "}
         plan.
       </p>
 

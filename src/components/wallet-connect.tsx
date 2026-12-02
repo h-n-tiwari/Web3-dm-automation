@@ -66,7 +66,7 @@ export default function WalletConnect() {
   }
 
   return (
-    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-transparent px-4 py-10 text-white">
+    <main className="relative isolate grid min-h-screen place-items-center overflow-hidden bg-transparent px-4 py-10 text-foreground">
       {/* Animated backdrop */}
       <div
         aria-hidden="true"
@@ -87,7 +87,7 @@ export default function WalletConnect() {
           }`}
         />
 
-        <div className="relative space-y-6 rounded-3xl border border-white/10 bg-black p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="relative space-y-6 rounded-3xl border border-card-border bg-card-bg p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           {/* Wallet badge */}
           <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
             <span
@@ -118,10 +118,10 @@ export default function WalletConnect() {
 
           {/* Heading */}
           <div className="space-y-3 text-center">
-            <h1 className="bg-gradient-to-r from-white via-indigo-200 to-fuchsia-200 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">
+            <h1 className="bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl dark:from-white dark:via-indigo-200 dark:to-fuchsia-200">
               Verify your wallet
             </h1>
-            <p className="mx-auto max-w-sm text-base leading-relaxed text-gray-300">
+            <p className="mx-auto max-w-sm text-base leading-relaxed text-muted">
               Connect MetaMask on Sepolia and sign a message. The signature costs no gas.
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function WalletConnect() {
           </div>
 
           {/* Steps: each one glows when reached and stays lit afterwards */}
-          <ol className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-2 py-3 text-xs font-medium text-gray-400 sm:gap-3 sm:px-4">
+          <ol className="flex items-center gap-2 rounded-2xl border border-card-border bg-background px-2 py-3 text-xs font-medium text-muted sm:gap-3 sm:px-4">
             {/* 1. Connect (indigo glow) */}
             <li
               aria-current={step === 1 ? "step" : undefined}
@@ -155,7 +155,7 @@ export default function WalletConnect() {
                 <span
                   className={`relative flex h-6 w-6 items-center justify-center rounded-full transition-all duration-500 ${
                     step >= 1
-                      ? "scale-110 bg-indigo-500 text-white shadow-[0_0_16px_4px_rgba(99,102,241,0.8)] ring-2 ring-indigo-300"
+                      ? "scale-110 bg-indigo-700 text-white shadow-[0_0_16px_4px_rgba(99,102,241,0.8)] ring-2 ring-indigo-300"
                       : "bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40"
                   }`}
                 >
@@ -164,7 +164,7 @@ export default function WalletConnect() {
               </span>
               <span
                 className={`transition-colors duration-500 ${
-                  step >= 1 ? "text-white" : ""
+                  step >= 1 ? "text-foreground" : ""
                 }`}
               >
                 Connect
@@ -193,7 +193,7 @@ export default function WalletConnect() {
                 <span
                   className={`relative flex h-6 w-6 items-center justify-center rounded-full transition-all duration-500 ${
                     step >= 2
-                      ? "scale-110 bg-fuchsia-500 text-white shadow-[0_0_16px_4px_rgba(217,70,239,0.8)] ring-2 ring-fuchsia-300"
+                      ? "scale-110 bg-fuchsia-700 text-white shadow-[0_0_16px_4px_rgba(217,70,239,0.8)] ring-2 ring-fuchsia-300"
                       : "bg-fuchsia-500/20 text-fuchsia-300 ring-1 ring-fuchsia-500/40"
                   }`}
                 >
@@ -202,7 +202,7 @@ export default function WalletConnect() {
               </span>
               <span
                 className={`transition-colors duration-500 ${
-                  step >= 2 ? "text-white" : ""
+                  step >= 2 ? "text-foreground" : ""
                 }`}
               >
                 Sign
@@ -231,7 +231,7 @@ export default function WalletConnect() {
                 <span
                   className={`relative flex h-6 w-6 items-center justify-center rounded-full transition-all duration-500 ${
                     step >= 3
-                      ? "scale-110 bg-emerald-500 text-white shadow-[0_0_16px_4px_rgba(16,185,129,0.8)] ring-2 ring-emerald-300"
+                      ? "scale-110 bg-emerald-700 text-white shadow-[0_0_16px_4px_rgba(16,185,129,0.8)] ring-2 ring-emerald-300"
                       : "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
                   }`}
                 >
@@ -240,7 +240,7 @@ export default function WalletConnect() {
               </span>
               <span
                 className={`transition-colors duration-500 ${
-                  step >= 3 ? "text-white" : ""
+                  step >= 3 ? "text-foreground" : ""
                 }`}
               >
                 Done
@@ -261,7 +261,7 @@ export default function WalletConnect() {
               onClick={verifyWallet}
               disabled={loading}
               aria-busy={loading}
-              className="relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-6 py-4 text-base font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
+              className="relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 px-6 py-4 text-base font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-card-bg active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:brightness-100"
             >
               <span
                 aria-hidden="true"
@@ -316,7 +316,7 @@ export default function WalletConnect() {
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+              className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-400"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -336,7 +336,7 @@ export default function WalletConnect() {
           )}
 
           {/* Reassurance */}
-          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-400">
+          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted">
             <svg
               viewBox="0 0 24 24"
               fill="none"

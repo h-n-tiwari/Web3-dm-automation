@@ -1,6 +1,6 @@
 export default function DashboardLoading() {
   return (
-    <p role="status" className="text-sm text-gray-400">
+    <p role="status" className="text-sm text-muted">
       Loading your dashboard…
     </p>
   );
