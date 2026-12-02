@@ -1,8 +1,3 @@
-// Tailwind class names for PricingCards.
-// Every class is written out as a complete string so Tailwind can detect it.
-// Keep this file inside a folder that Tailwind scans (see `content` in
-// tailwind.config for v3; v4 detects it automatically).
-
 type Plan = "free" | "pro";
 
 const freeCardBase =
@@ -25,9 +20,6 @@ export const styles = {
   featureOff: "flex items-center gap-3 text-gray-600",
   srOnly: "sr-only",
 
-  // White shine that sweeps across a logo tile when its card is hovered.
-  // Place inside a tile that is `relative overflow-hidden`; the tile's card
-  // wrapper must have the `group` class.
   shine:
     "pointer-events-none absolute inset-y-0 left-0 w-full -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent group-hover:translate-x-full group-hover:transition-transform group-hover:duration-700 group-hover:ease-in-out motion-reduce:hidden",
 

@@ -28,7 +28,7 @@ export default function Login() {
   }
 
   return (
-    <div className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-slate-950 px-4 py-10">
+    <div className="relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden bg-transparent px-4 py-10">
       {/* Animated backdrop */}
       <div
         aria-hidden="true"
@@ -47,7 +47,7 @@ export default function Login() {
           className="absolute -inset-0.5 rounded-3xl bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-cyan-400 opacity-60 blur transition duration-500 group-hover:opacity-100"
         />
 
-        <div className="relative rounded-3xl border border-white/10 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="relative rounded-3xl border border-white/10 bg-black p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           {/* Logo badge */}
           <div className="relative mx-auto mb-6 flex h-16 w-16 items-center justify-center">
             <span
@@ -86,7 +86,7 @@ export default function Login() {
             onClick={handleGoogleSignIn}
             disabled={loading}
             aria-busy={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-5 py-3.5 text-base font-semibold text-slate-900 shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-100 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+            className="flex w-full items-center justify-center gap-3 rounded-xl bg-mist-100 px-5 py-3.5 text-base font-semibold text-slate-900 shadow-lg shadow-black/30 transition duration-200 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
           >
             {loading ? (
               <svg
