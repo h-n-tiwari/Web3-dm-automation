@@ -1,0 +1,13 @@
+{
+  "Preferences": {
+    "title": "全般設定",
+    "theme": "テーマ",
+    "auto": "自動",
+    "light": "ライト",
+    "dark": "ダーク",
+    "language": "言語"
+  },
+  "Dashboard": {
+    "title": "ダッシュボード"
+  }
+}

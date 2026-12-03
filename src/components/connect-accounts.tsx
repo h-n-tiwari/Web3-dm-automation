@@ -32,7 +32,7 @@ export default function ConnectAccounts({
   }
 
   return (
-    <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+    <div className="rounded-xl border border-card-border bg-card-bg p-6">
       <div className="flex items-center justify-between">
         {/* Account Info */}
         <div className="flex items-center gap-4">
@@ -41,7 +41,7 @@ export default function ConnectAccounts({
           </div>
           <div>
             <p className="font-medium">Twitter / X</p>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted">
               {isTwitterConnected
                 ? "Your account is connected"
                 : "Not connected yet"}

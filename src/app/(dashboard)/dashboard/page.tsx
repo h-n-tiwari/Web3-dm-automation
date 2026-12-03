@@ -1,14 +1,16 @@
 import { prisma } from "@/server/prisma";
 import { getUserPlan } from "@/server/subscription";
 import { requireWalletPage } from "@/server/utils/page-auth";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import DashboardLoading from "./loading";
 
 export default async function DashboardPage() {
+  const t = await getTranslations("Dashboard");
 
   return (
     <div>
-      <h1 className="mb-8 text-2xl font-bold">Dashboard</h1>
+      <h1 className="mb-8 text-2xl font-bold">{t("title")}</h1>
 
       {/* Stats */}
       <Suspense fallback={<DashboardLoading />}>

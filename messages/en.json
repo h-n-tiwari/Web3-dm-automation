@@ -1,0 +1,13 @@
+{
+  "Preferences": {
+    "title": "Global preferences",
+    "theme": "Theme",
+    "auto": "Auto",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language"
+  },
+  "Dashboard": {
+    "title": "Dashboard"
+  }
+}
