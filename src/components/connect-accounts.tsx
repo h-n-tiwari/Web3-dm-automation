@@ -2,6 +2,8 @@
 
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import StatusIndicator from "@/components/status-indicator";
 
 export default function ConnectAccounts({
   isTwitterConnected,
@@ -10,6 +12,8 @@ export default function ConnectAccounts({
 }) {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const router = useRouter();
+  const [disconnecting, setDisconnecting] = useState<boolean>(false);
 
   async function handleConnectTwitter() {
     setLoading(true);
@@ -29,6 +33,43 @@ export default function ConnectAccounts({
     } catch {
       setError("Failed to connect Twitter: Try again.");
       setLoading(false);
+    }
+  }
+
+  async function handleDisconnectTwitter() {
+    setDisconnecting(true);
+    setError("");
+
+    try {
+      const { data: accounts, error: accountsError } =
+        await authClient.listAccounts();
+      if (accountsError) {
+        throw new Error(accountsError.message);
+      }
+
+      const twitterAccount = accounts?.find(
+        (account) => account.providerId === "twitter",
+      );
+
+      if (!twitterAccount) {
+        throw new Error("Twitter account not found");
+      }
+
+      const { error: unlinkError } = await authClient.unlinkAccount({
+        accountId: twitterAccount.id,
+      });
+
+      if (unlinkError) {
+        throw new Error(unlinkError.message);
+      }
+
+      router.refresh();
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error ? err.message : "Failed to disconnect Twitter",
+      );
+    } finally {
+      setDisconnecting(false);
     }
   }
 
@@ -52,15 +93,15 @@ export default function ConnectAccounts({
 
         {/* Action */}
         <div className="flex items-center gap-3">
-          {isTwitterConnected && (
-            <span className="rounded-full bg-green-500/10 px-4 py-1.5 text-sm font-medium text-green-400">
-              Connected
-            </span>
-          )}
+          <StatusIndicator
+            isActive={isTwitterConnected}
+            activeLabel="Connected"
+            inactiveLabel="Disconnected"
+          />
 
           <button
             onClick={handleConnectTwitter}
-            disabled={loading}
+            disabled={loading || disconnecting}
             className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 transition disabled:opacity-50"
           >
             {loading
@@ -69,6 +110,16 @@ export default function ConnectAccounts({
                 ? "Reauthorize Twitter"
                 : "Connect Twitter"}
           </button>
+
+          {isTwitterConnected && (
+            <button
+              onClick={handleDisconnectTwitter}
+              disabled={loading || disconnecting}
+              className="rounded-full px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50"
+            >
+              {disconnecting ? "Disconnecting..." : "Disconnect"}
+            </button>
+          )}
         </div>
       </div>
 
