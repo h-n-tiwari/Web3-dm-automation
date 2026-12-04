@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
@@ -18,6 +18,7 @@ export default function ConnectAccounts({
     try {
       const { error: linkError } = await authClient.linkSocial({
         provider: "twitter",
+        scopes: ["dm.read", "dm.write"],
         callbackURL: "/connect",
       });
 
@@ -50,22 +51,32 @@ export default function ConnectAccounts({
         </div>
 
         {/* Action */}
-        {isTwitterConnected ? (
-          <span className="rounded-full bg-green-500/10 px-4 py-1.5 text-sm font-medium text-green-400">
-            Connected
-          </span>
-        ) : (
+        <div className="flex items-center gap-3">
+          {isTwitterConnected && (
+            <span className="rounded-full bg-green-500/10 px-4 py-1.5 text-sm font-medium text-green-400">
+              Connected
+            </span>
+          )}
+
           <button
             onClick={handleConnectTwitter}
             disabled={loading}
             className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium hover:bg-sky-500 transition disabled:opacity-50"
           >
-            {loading ? "Connecting..." : "Connect Twitter"}
+            {loading
+              ? "Authorizing..."
+              : isTwitterConnected
+                ? "Reauthorize Twitter"
+                : "Connect Twitter"}
           </button>
-        )}
+        </div>
       </div>
 
-      {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

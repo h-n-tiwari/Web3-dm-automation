@@ -16,6 +16,7 @@ export const auth = betterAuth({
     twitter: {
       clientId: process.env.TWITTER_CLIENT_ID!,
       clientSecret: process.env.TWITTER_CLIENT_SECRET!,
+      scope: ["dm.read", "dm.write"],
     }
   },
 });
