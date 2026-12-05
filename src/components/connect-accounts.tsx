@@ -39,10 +39,10 @@ export default function ConnectAccounts({
 
       if (linkError) {
         setError(linkError.message || "Failed to connect Twitter. Try again.");
-        setLoading(false);
       }
     } catch {
       setError("Failed to connect Twitter: Try again.");
+    } finally {
       setLoading(false);
     }
   }
