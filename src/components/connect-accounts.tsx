@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import StatusIndicator from "@/components/status-indicator";
 
@@ -14,6 +14,17 @@ export default function ConnectAccounts({
   const [error, setError] = useState<string>("");
   const router = useRouter();
   const [disconnecting, setDisconnecting] = useState<boolean>(false);
+  const [showDisconnected, setShowDisconnected] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showDisconnected) return;
+
+    const timer = setTimeout(() => {
+      setShowDisconnected(false);
+    }, 60_000);
+
+    return () => clearTimeout(timer);
+  }, [showDisconnected]);
 
   async function handleConnectTwitter() {
     setLoading(true);
@@ -43,6 +54,7 @@ export default function ConnectAccounts({
     try {
       const { data: accounts, error: accountsError } =
         await authClient.listAccounts();
+
       if (accountsError) {
         throw new Error(accountsError.message);
       }
@@ -62,6 +74,8 @@ export default function ConnectAccounts({
       if (unlinkError) {
         throw new Error(unlinkError.message);
       }
+
+      setShowDisconnected(true);
 
       router.refresh();
     } catch (err: unknown) {
@@ -93,11 +107,13 @@ export default function ConnectAccounts({
 
         {/* Action */}
         <div className="flex items-center gap-3">
-          <StatusIndicator
-            isActive={isTwitterConnected}
-            activeLabel="Connected"
-            inactiveLabel="Disconnected"
-          />
+          {(isTwitterConnected || showDisconnected) && (
+            <StatusIndicator
+              isActive={isTwitterConnected}
+              activeLabel="Connected"
+              inactiveLabel="Disconnected"
+            />
+          )}
 
           <button
             onClick={handleConnectTwitter}
