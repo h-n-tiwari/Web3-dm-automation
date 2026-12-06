@@ -1,18 +1,19 @@
 import { TwitterApi } from "twitter-api-v2";
 
-export async function sendTwitterDM({
-    accessToken,
-    recipientId,
-    message,
-    
-}: {
-    accessToken: string;
-    recipientId: string;
-    message: string;
-}) {
-    const client = new TwitterApi(accessToken);
+type SendTwitterDMParams = {
+  accessToken: string;
+  recipientId: string;
+  message: string;
+};
 
-    return await client.v2.sendDmToParticipant(recipientId, {
-        text: message,
-    })
+export async function sendTwitterDM({
+  accessToken,
+  recipientId,
+  message,
+}: SendTwitterDMParams) {
+  const client = new TwitterApi(accessToken);
+
+  return await client.v2.sendDmToParticipant(recipientId, {
+    text: message,
+  });
 }
