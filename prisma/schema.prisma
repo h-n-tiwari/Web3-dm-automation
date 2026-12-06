@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -21,6 +20,7 @@ model User {
   sessions     Session[]
   automations  Automation[]
   subscription Subscription?
+  telegramBot  TelegramBot?
 
   @@map("user")
 }
@@ -48,15 +48,15 @@ model Account {
 }
 
 model Session {
-  id        String   @id @default(cuid(2))
-  token     String   @unique
-  userId    String
-  expiresAt DateTime
-  ipAddress String?
-  userAgent String?
+  id                    String   @id @default(cuid(2))
+  token                 String   @unique
+  userId                String
+  expiresAt             DateTime
+  ipAddress             String?
+  userAgent             String?
   walletVerifiedAddress String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -91,15 +91,27 @@ model Automation {
 }
 
 model Subscription {
-  id            String    @id @default(cuid(2))
-  userId        String    @unique
-  plan          String    @default("free")
-  walletAddress String?
-  verifiedWalletAddress String? @unique
-  txHash        String?
-  expiresAt     DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                    String    @id @default(cuid(2))
+  userId                String    @unique
+  plan                  String    @default("free")
+  walletAddress         String?
+  verifiedWalletAddress String?   @unique
+  txHash                String?
+  expiresAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TelegramBot {
+  id             String   @id @default(cuid(2))
+  userId         String   @unique
+  botId          String   @unique
+  username       String
+  encryptedToken String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
