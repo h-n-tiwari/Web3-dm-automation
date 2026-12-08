@@ -6,6 +6,13 @@ type SendTelegramDMParams = {
   message: string;
 };
 
+type TelegramBotInfo = {
+  id: number;
+  is_bot: boolean;
+  first_name: string;
+  username?: string;
+};
+
 export async function sendTelegramDM({
   botToken,
   chatId,
@@ -37,4 +44,27 @@ export async function sendTelegramDM({
 
     throw error;
   }
+}
+
+export async function getTelegramBotInfo(botToken: string) {
+  const { data } = await axios.get<{
+    ok: boolean;
+    result?: TelegramBotInfo;
+  }>(
+    `https://api.telegram.org/bot${botToken}/getMe`,
+    {
+      timeout: 10_000,
+      maxRedirects: 0,
+    },
+  );
+
+  if (
+    !data.ok ||
+    !data.result?.is_bot ||
+    !data.result.username
+  ) {
+    throw new Error("Invalid Telegram bot");
+  }
+
+  return data.result;
 }
