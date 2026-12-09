@@ -14,9 +14,7 @@ export const POST = withWalletAuth(async (req, session) => {
     const body = await req.json().catch(() => null);
 
     const botToken =
-      typeof body?.botToken === "string"
-        ? body.botToken.trim()
-        : "";
+      typeof body?.botToken === "string" ? body.botToken.trim() : "";
 
     // Validate token format
     if (
@@ -109,6 +107,33 @@ export const POST = withWalletAuth(async (req, session) => {
 
     return NextResponse.json(
       { error: "Failed to connect Telegram bot" },
+      { status: 500 },
+    );
+  }
+});
+
+export const DELETE = withWalletAuth(async (_req, session) => {
+  try {
+    const userId = session.user.id;
+
+    await prisma.telegramBot.deleteMany({
+      where: {
+        userId,
+      },
+    });
+
+    return NextResponse.json(
+      {
+        sucess: true,
+        message: "Telegram disconnected Successfully",
+      },
+      {
+        status: 200,
+      },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to disconnect Telegram" },
       { status: 500 },
     );
   }
