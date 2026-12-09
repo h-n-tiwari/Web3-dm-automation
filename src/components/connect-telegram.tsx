@@ -1,7 +1,7 @@
 "use client";
 
 import axios from "axios";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import StatusIndicator from "@/components/status-indicator";
 
@@ -18,8 +18,19 @@ export default function ConnectTelegram({
   const [botToken, setBotToken] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
+  const [showDisconnected, setShowDisconnected] = useState<boolean>(false);
 
   const isTelegramConnected = !!telegramBot;
+
+  useEffect(() => {
+    if (!showDisconnected) return;
+
+    const timer = setTimeout(() => {
+      setShowDisconnected(false);
+    }, 60_000);
+
+    return () => clearTimeout(timer);
+  }, [showDisconnected]);
 
   async function handleConnectTelegram(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,12 +44,38 @@ export default function ConnectTelegram({
 
       setBotToken("");
       setShowForm(false);
+      setShowDisconnected(false);
+
       router.refresh();
     } catch (err: unknown) {
       if (axios.isAxiosError<{ error?: string }>(err)) {
         setError(err.response?.data?.error || "Failed to connect Telegram");
       } else {
         setError("Failed to connect Telegram");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDisconnectTelegram() {
+    setLoading(true);
+    setError("");
+
+    try {
+      await axios.delete("/api/connect/telegram");
+
+      setBotToken("");
+      setShowForm(false);
+      setShowDisconnected(true);
+
+
+      router.refresh();
+    } catch (err: unknown) {
+      if (axios.isAxiosError<{ error?: string }>(err)) {
+        setError(err.response?.data?.error || "Failed to disconnect Telegram");
+      } else {
+        setError("Failed to disconnect Telegram");
       }
     } finally {
       setLoading(false);
