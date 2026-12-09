@@ -124,7 +124,7 @@ export const DELETE = withWalletAuth(async (_req, session) => {
 
     return NextResponse.json(
       {
-        sucess: true,
+        success: true,
         message: "Telegram disconnected Successfully",
       },
       {
