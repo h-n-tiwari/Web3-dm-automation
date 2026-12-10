@@ -110,6 +110,7 @@ model TelegramBot {
   botId          String   @unique
   username       String
   encryptedToken String
+  webhookSecretHash String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
