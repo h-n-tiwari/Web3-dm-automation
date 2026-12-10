@@ -69,7 +69,6 @@ export default function ConnectTelegram({
       setShowForm(false);
       setShowDisconnected(true);
 
-
       router.refresh();
     } catch (err: unknown) {
       if (axios.isAxiosError<{ error?: string }>(err)) {
@@ -101,17 +100,37 @@ export default function ConnectTelegram({
         </div>
 
         {/* Action */}
-        {isTelegramConnected ? (
-          <StatusIndicator isActive={true} activeLabel="Connected" />
-        ) : (
-          <button
-            onClick={() => setShowForm(!showForm)}
-            disabled={loading}
-            className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-500 disabled:opacity-50"
-          >
-            {showForm ? "Cancel" : "Connect Telegram"}
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {isTelegramConnected ? (
+            <>
+              <StatusIndicator isActive={true} activeLabel="Connected" />
+              <button
+                type="button"
+                onClick={handleDisconnectTelegram}
+                disabled={loading}
+                className="rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50"
+              >
+                {loading ? "Disconnecting..." : "Disconnect"}
+              </button>
+            </>
+          ) : (
+            <>
+              {showDisconnected && (
+                <StatusIndicator
+                  isActive={false}
+                  inactiveLabel="Disconnected"
+                />
+              )}
+              <button
+                onClick={() => setShowForm(!showForm)}
+                disabled={loading}
+                className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sky-500 disabled:opacity-50"
+              >
+                {showForm ? "Cancel" : "Connect Telegram"}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Connection Form */}
