@@ -125,3 +125,29 @@ export async function getTelegramWebhookInfo(botToken: string) {
     throw new Error("Failed to retrieve Telegram webhook info");
   }
 }
+
+export async function deleteTelegramWebhook(botToken: string) {
+  try {
+    const { data } = await axios.post<{
+      ok: boolean;
+      result: boolean;
+    }>(
+      `https://api.telegram.org/bot${botToken}/deleteWebhook`,
+      {
+        drop_pending_updates: false,
+      },
+      {
+        timeout: 10_000,
+        maxRedirects: 0,
+      },
+    );
+
+    if (!data.ok || data.result !== true) {
+      throw new Error("Webhook removal failed");
+    }
+
+    return data.result;
+  } catch {
+    throw new Error("Failed to delete Telegram webhook");
+  }
+}
