@@ -13,6 +13,12 @@ type TelegramBotInfo = {
   username?: string;
 };
 
+type SetTelegramWebhookParams = {
+  botToken: string;
+  webhookUrl: string;
+  secretToken: string;
+};
+
 export async function sendTelegramDM({
   botToken,
   chatId,
@@ -28,17 +34,14 @@ export async function sendTelegramDM({
     );
 
     if (!data.ok) {
-      throw new Error(
-        data.description || "Failed to send Telegram message",
-      );
+      throw new Error(data.description || "Failed to send Telegram message");
     }
 
     return data.result;
   } catch (error) {
     if (axios.isAxiosError(error)) {
       throw new Error(
-        error.response?.data?.description ||
-          "Failed to send Telegram message",
+        error.response?.data?.description || "Failed to send Telegram message",
       );
     }
 
@@ -50,21 +53,47 @@ export async function getTelegramBotInfo(botToken: string) {
   const { data } = await axios.get<{
     ok: boolean;
     result?: TelegramBotInfo;
-  }>(
-    `https://api.telegram.org/bot${botToken}/getMe`,
-    {
-      timeout: 10_000,
-      maxRedirects: 0,
-    },
-  );
+  }>(`https://api.telegram.org/bot${botToken}/getMe`, {
+    timeout: 10_000,
+    maxRedirects: 0,
+  });
 
-  if (
-    !data.ok ||
-    !data.result?.is_bot ||
-    !data.result.username
-  ) {
+  if (!data.ok || !data.result?.is_bot || !data.result.username) {
     throw new Error("Invalid Telegram bot");
   }
 
   return data.result;
+}
+
+export async function setTelegramWebhook({
+  botToken,
+  webhookUrl,
+  secretToken,
+}: SetTelegramWebhookParams) {
+  try {
+    const { data } = await axios.post<{
+      ok: boolean;
+      result: boolean;
+    }>(
+      `https://api.telegram.org/bot${botToken}/setWebhook`,
+      {
+        url: webhookUrl,
+        secret_token: secretToken,
+        allowed_updates: ["message"],
+        drop_pending_updates: false,
+      },
+      {
+        timeout: 10_000,
+        maxRedirects: 0,
+      },
+    );
+
+    if (!data.ok || data.result !== true) {
+      throw new Error("Webhook registration failed");
+    }
+
+    return data.result;
+  } catch {
+    throw new Error("Failed to register Telegram webhooks");
+  }
 }
