@@ -19,6 +19,14 @@ type SetTelegramWebhookParams = {
   secretToken: string;
 };
 
+type TelegramWebhookInfo = {
+  url: string;
+  pending_update_count: number;
+  last_error_date?: number;
+  last_error_message?: string;
+  allowed_updates?: string[];
+};
+
 export async function sendTelegramDM({
   botToken,
   chatId,
@@ -95,5 +103,25 @@ export async function setTelegramWebhook({
     return data.result;
   } catch {
     throw new Error("Failed to register Telegram webhooks");
+  }
+}
+
+export async function getTelegramWebhookInfo(botToken: string) {
+  try {
+    const { data } = await axios.get<{
+      ok: boolean;
+      result: TelegramWebhookInfo;
+    }>(`https://api.telegram.org/bot${botToken}/getWebhookInfo`, {
+      timeout: 10_000,
+      maxRedirects: 0,
+    });
+
+    if (!data.ok) {
+      throw new Error("Invalid webhook response");
+    }
+
+    return data.result;
+  } catch {
+    throw new Error("Failed to retrieve Telegram webhook info");
   }
 }
