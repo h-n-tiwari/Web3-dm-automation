@@ -3,8 +3,16 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { withWalletAuth } from "@/server/utils/with-auth";
-import { encryptToken } from "@/server/utils/encryption";
-import { getTelegramBotInfo } from "@/server/social/telegram";
+import { encryptToken, decryptToken } from "@/server/utils/encryption";
+import {
+  getTelegramBotInfo,
+  setTelegramWebhook,
+  deleteTelegramWebhook,
+} from "@/server/social/telegram";
+import {
+  generateWebhookSecret,
+  hashWebhookSecret,
+} from "@/server/utils/webhook-secret";
 
 export const POST = withWalletAuth(async (req, session) => {
   try {
@@ -70,6 +78,24 @@ export const POST = withWalletAuth(async (req, session) => {
       },
     });
 
+    // Generate and store webhook secret
+    const webhookSecret = generateWebhookSecret();
+    const webhookSecretHash = hashWebhookSecret(webhookSecret);
+
+    await prisma.telegramBot.update({
+      where: { id: telegramBot.id },
+      data: { webhookSecretHash },
+    });
+
+    // Register webhook with Telegram
+    const baseUrl = process.env.BETTER_AUTH_URL;
+    const webhookUrl = `${baseUrl}/api/webhook/telegram/${telegramBot.id}`;
+
+    await setTelegramWebhook({
+      botToken,
+      webhookUrl,
+      secretToken: webhookSecret,
+    });
     // Return safe bot information
     return NextResponse.json(
       {
@@ -116,10 +142,22 @@ export const DELETE = withWalletAuth(async (_req, session) => {
   try {
     const userId = session.user.id;
 
-    await prisma.telegramBot.deleteMany({
+    const bot = await prisma.telegramBot.findUnique({
       where: {
         userId,
       },
+      select: { encryptedToken: true },
+    });
+
+    if (bot) {
+      try {
+        const botToken = decryptToken(bot.encryptedToken);
+        await deleteTelegramWebhook(botToken);
+      } catch {}
+    }
+
+    await prisma.telegramBot.deleteMany({
+      where: { userId },
     });
 
     return NextResponse.json(
