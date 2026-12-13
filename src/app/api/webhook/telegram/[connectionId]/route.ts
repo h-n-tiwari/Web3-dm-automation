@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { verifyWebhookSecret } from "@/server/utils/webhook-secret";
+import { success } from "better-auth";
+import { decryptToken } from "@/server/utils/encryption";
+import { sendTelegramDM } from "@/server/social/telegram";
 
 export async function POST(
   req: NextRequest,
@@ -11,12 +14,11 @@ export async function POST(
   },
 ) {
   try {
-      console.log("Webhook request received");
+    console.log("Webhook request received");
 
     // Extract connection ID
     const { connectionId } = await params;
-      console.log("Connection ID:", connectionId);
-
+    console.log("Connection ID:", connectionId);
 
     // Extract Telegram webhook secret
     const secret = req.headers.get("X-Telegram-Bot-Api-Secret-Token");
@@ -55,12 +57,51 @@ export async function POST(
       );
     }
 
-    // Temporary logging for testing
-    console.log("Telegram webhook received:", {
-      connectionId: telegramBot.id,
-      updateId: update.update_id,
+    // Extract message text and sender chat ID
+    const message = update.message;
+
+    if (!message?.text || !message?.chat?.id) {
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
+
+    const messageText: string = message.text;
+    const chatId: number = message.chat.id;
+
+    // Find all active automations for this bot's owner
+    const fullBot = await prisma.telegramBot.findUnique({
+      where: { id: connectionId },
+      select: {
+        encryptedToken: true,
+        user: {
+          select: {
+            automations: {
+              where: {
+                platform: "telegram",
+                isActive: true,
+              },
+            },
+          },
+        },
+      },
     });
 
+    if (!fullBot) {
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
+
+    const botToken = decryptToken(fullBot.encryptedToken);
+
+    for (const automation of fullBot.user.automations) {
+      const matches = messageText
+        .toLowerCase()
+        .includes(automation.trigger.toLowerCase());
+      if (!matches) continue;
+      await sendTelegramDM({
+        botToken,
+        chatId,
+        message: automation.dmMessage,
+      });
+    }
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error: unknown) {
     console.error(
