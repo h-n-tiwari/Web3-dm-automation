@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import { verifyWebhookSecret } from "@/server/utils/webhook-secret";
-import { success } from "better-auth";
 import { decryptToken } from "@/server/utils/encryption";
 import { sendTelegramDM } from "@/server/social/telegram";
 
