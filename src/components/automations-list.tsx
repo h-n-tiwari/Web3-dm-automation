@@ -36,6 +36,7 @@ export default function AutomationsList({
   const [name, setName] = useState<string>("");
   const [trigger, setTrigger] = useState<string>("");
   const [dmMessage, setDmMessage] = useState<string>("");
+  const [platform, setPlatform] = useState<string>("twitter");
 
   // CREATE - POST
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
@@ -46,7 +47,7 @@ export default function AutomationsList({
     try {
       const { data } = await axios.post<Automation>("/api/automations", {
         name,
-        platform: "twitter",
+        platform,
         trigger,
         dmMessage,
       });
@@ -137,6 +138,15 @@ export default function AutomationsList({
             className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
+          <select
+            value={platform}
+            onChange={(e) => setPlatform(e.target.value)}
+            className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
+          >
+            <option value="twitter">Twitter / X</option>
+            <option value="telegram">Telegram</option>
+          </select>
+
           <textarea
             placeholder="DM to send..."
             value={dmMessage}
@@ -176,7 +186,9 @@ export default function AutomationsList({
                 </p>
                 <p className="text-sm text-muted">
                   Message:{" "}
-                  <span className="text-foreground">{automation.dmMessage}</span>
+                  <span className="text-foreground">
+                    {automation.dmMessage}
+                  </span>
                 </p>
               </div>
 
