@@ -19,10 +19,7 @@ export async function GET(req: Request): Promise<Response> {
   const crcToken = searchParams.get("crc_token");
 
   if (!crcToken) {
-    return NextResponse.json(
-      { error: "Missing CRC token" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Missing CRC token" }, { status: 400 });
   }
 
   const secret = process.env.TWITTER_CLIENT_SECRET;
@@ -30,13 +27,11 @@ export async function GET(req: Request): Promise<Response> {
   if (!secret) {
     return NextResponse.json(
       { error: "Twitter secret is not configured" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
-  const hash = createHmac("sha256", secret)
-    .update(crcToken)
-    .digest("base64");
+  const hash = createHmac("sha256", secret).update(crcToken).digest("base64");
 
   return NextResponse.json({
     response_token: `sha256=${hash}`,
@@ -44,7 +39,37 @@ export async function GET(req: Request): Promise<Response> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  const body: TwitterWebhookBody = await req.json();
+  const secret = process.env.TWITTER_CLIENT_SECRET;
+
+  if (!secret) {
+    return NextResponse.json(
+      { error: "Twitter secret is not configured" },
+      { status: 500 },
+    );
+  }
+
+  const signature = req.headers.get("x-twitter-webhooks-signature");
+
+  if (!signature) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const rawBody = await req.text();
+
+  const expectedSignature =
+    "sha256=" + createHmac("sha256", secret).update(rawBody).digest("base64");
+
+  if (signature !== expectedSignature) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  let body: TwitterWebhookBody;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
   const events = body.tweet_create_events ?? [];
 
   for (const event of events) {
@@ -75,7 +100,7 @@ export async function POST(req: Request): Promise<Response> {
       if (!matchesTrigger) continue;
 
       const twitterAccount = automation.user.accounts.find(
-        (account) => account.providerId === "twitter"
+        (account) => account.providerId === "twitter",
       );
 
       if (!twitterAccount?.accessToken) continue;
