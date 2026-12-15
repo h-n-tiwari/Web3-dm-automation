@@ -61,13 +61,35 @@ export const POST = withWalletAuth(async (req, session): Promise<Response> => {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
-    const account = await prisma.account.findFirst({
-      where: { userId, providerId: "twitter" },
-    });
+    const platformChecks: Record<string, () => Promise<boolean>> = {
+      twitter: async () => {
+        const account = await prisma.account.findFirst({
+          where: { userId, providerId: "twitter" },
+        });
+        return !!account?.accessToken;
+      },
+      telegram: async () => {
+        const bot = await prisma.telegramBot.findUnique({
+          where: { userId },
+        });
+        return !!bot;
+      },
+    };
 
-    if (!account?.accessToken) {
+    const checkConnected = platformChecks[platform];
+
+    if (!checkConnected) {
       return NextResponse.json(
-        { error: "Twitter account not connected" },
+        { error: "Unsupported platform" },
+        { status: 400 },
+      );
+    }
+
+    if (!(await checkConnected())) {
+      return NextResponse.json(
+        {
+          error: `${platform.charAt(0).toUpperCase() + platform.slice(1)} account not connected`,
+        },
         { status: 400 },
       );
     }
