@@ -88,7 +88,7 @@ export const POST = withWalletAuth(async (req, session) => {
     });
 
     // Register webhook with Telegram
-    const baseUrl = process.env.BETTER_AUTH_URL;
+    const baseUrl = process.env.TELEGRAM_WEBHOOK_BASE_URL || process.env.BETTER_AUTH_URL;
     const webhookUrl = `${baseUrl}/api/webhook/telegram/${telegramBot.id}`;
 
     await setTelegramWebhook({
