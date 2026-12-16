@@ -54,3 +54,48 @@ async function listCommentsForVideos(
 
   return comments;
 }
+
+export async function listRecentYoutubeComments(
+  accessToken: string,
+  channelId: string,
+): Promise<YoutubeComment[]> {
+  try {
+    const res = await axios.get(`${YOUTUBE_API}/commentThreads`, {
+      params: {
+        part: "snippet",
+        allThreadsRelatedToChannelId: channelId,
+        order: "time",
+        maxResults: 50,
+      },
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    return (res.data.items ?? []).map((thread: any) => ({
+      commentId: thread.id,
+      text: thread.snippet.topLevelComment.snippet.textOriginal ?? "",
+    }));
+  } catch {
+    const channelRes = await axios.get(`${YOUTUBE_API}/channels`, {
+      params: { part: "contentDetails", id: channelId },
+    });
+
+    const uploadPlaylistId =
+      channelRes.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+
+    if (!uploadPlaylistId) return [];
+
+    const playlistRes = await axios.get(`${YOUTUBE_API}/playlistItems`, {
+      params: {
+        part: "contentDetails",
+        playlistId: uploadPlaylistId,
+        maxResults: 5,
+      },
+    });
+
+    const videoIds = (playlistRes.data.items ?? []).map(
+      (items: any) => items.contentDetails.videoId,
+    );
+
+    return listCommentsForVideos(accessToken, videoIds);
+  }
+}
