@@ -123,7 +123,7 @@ model YoutubeChannel {
   id        String   @id @default(cuid(2))
   userId    String   @unique
   channelId String   @unique
-  titles    String
+  title     String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -3,6 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  allowedDevOrigins: ["*.shares.zrok.io"],
+
   cacheComponents: true,
   partialPrefetching: true,
   // reactCompiler: true,

@@ -15,7 +15,7 @@ export function ThemeProvider({
 
   // next-themes reads the fallback when the provider mounts.
   return (
-    <NextThemesProvider {...props} key={routeDefault} defaultTheme={routeDefault}>
+    <NextThemesProvider {...props} defaultTheme={routeDefault}>
       {children}
     </NextThemesProvider>
   );

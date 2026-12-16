@@ -1,0 +1,14 @@
+{
+    "viraTheme.syncThemesAndIcons": false,
+    "viraTheme.useOutlinedIcons": false,
+    "terminal.integrated.tabs.defaultColor": "terminal.ansiCyan",
+    "workbench.editor.showIcons": true,
+    "workbench.iconTheme": "catppuccin-latte",
+    "workbench.productIconTheme": "viraUIIcons",
+    "editor.fontFamily": "JetBrainsMono Nerd Font",
+    "terminal.integrated.accessibleViewPreserveCursorPosition": "always",
+    "terminal.integrated.cursorBlinking": true,
+    "terminal.integrated.cursorStyle": "underline",
+    "terminal.integrated.cursorStyleInactive": "underline",
+    "terminal.integrated.cursorWidth": 10
+}
