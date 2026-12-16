@@ -115,3 +115,54 @@ export async function replyToYoutubeComment(
     },
   );
 }
+
+export async function refreshGoogleAccessToken(
+  accountId: string,
+): Promise<string | null> {
+  const account = await prisma.account.findUnique({
+    where: {
+      providerId_accountId: { providerId: "youtube", accountId },
+    },
+    select: {
+      id: true,
+      accessToken: true,
+      refreshToken: true,
+      accessTokenExpiresAt: true,
+    },
+  });
+
+  if (!account) return null;
+
+  if (
+    account.accessToken &&
+    account.accessTokenExpiresAt &&
+    account.accessTokenExpiresAt.getTime() > Date.now() + 60_000
+  ) {
+    return account.accessToken;
+  }
+
+  if (!account.refreshToken) return null;
+
+  const res = await axios.post(
+    "https://oauth2.googleapis.com/token",
+    new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: account.refreshToken,
+      client_id: process.env.YOUTUBE_CLIENT_ID!,
+      client_secret: process.env.YOUTUBE_CLIENT_SECRET!,
+    }).toString(),
+    { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+  );
+
+  const accessToken = res.data.access_token as string;
+  const expiresAt = new Date(
+    Date.now() + (res.data.expires_in as number) * 1000,
+  );
+
+  await prisma.account.update({
+    where: { id: account.id },
+    data: { accessToken, accessTokenExpiresAt: expiresAt },
+  });
+
+  return accessToken;
+}
