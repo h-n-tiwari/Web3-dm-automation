@@ -16,11 +16,12 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  accounts     Account[]
-  sessions     Session[]
-  automations  Automation[]
-  subscription Subscription?
-  telegramBot  TelegramBot?
+  accounts       Account[]
+  sessions       Session[]
+  automations    Automation[]
+  subscription   Subscription?
+  telegramBot    TelegramBot?
+  youtubeChannel YoutubeChannel?
 
   @@map("user")
 }
@@ -87,7 +88,8 @@ model Automation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  youtubeSeenComments YoutubeSeenComment[]
 }
 
 model Subscription {
@@ -105,14 +107,34 @@ model Subscription {
 }
 
 model TelegramBot {
-  id             String   @id @default(cuid(2))
-  userId         String   @unique
-  botId          String   @unique
-  username       String
-  encryptedToken String
+  id                String   @id @default(cuid(2))
+  userId            String   @unique
+  botId             String   @unique
+  username          String
+  encryptedToken    String
   webhookSecretHash String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model YoutubeChannel {
+  id        String   @id @default(cuid(2))
+  userId    String   @unique
+  channelId String   @unique
+  titles    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model YoutubeSeenComment {
+  id           String   @id @default(cuid(2))
+  commentId    String   @unique
+  automationId String
+  createdAt    DateTime @default(now())
+
+  automation Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
 }
