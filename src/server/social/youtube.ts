@@ -14,6 +14,7 @@ export type YoutubeComment = {
 };
 
 // Who am I? Returns the channel behind the connected Google account.
+
 export async function getYoutubeChannelInfo(
   accessToken: string,
 ): Promise<YoutubeChannelInfo> {
@@ -98,4 +99,19 @@ export async function listRecentYoutubeComments(
 
     return listCommentsForVideos(accessToken, videoIds);
   }
+}
+
+export async function replyToYoutubeComment(
+  accessToken: string,
+  commentId: string,
+  text: string,
+): Promise<void> {
+  await axios.post(
+    `${YOUTUBE_API}/comments`,
+    { snippet: { parentId: commentId, textOriginal: text } },
+    {
+      params: { part: "snippet" },
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
 }
