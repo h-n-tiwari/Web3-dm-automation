@@ -7,28 +7,47 @@ import StatusIndicator from "@/components/status-indicator";
 import { authClient } from "@/lib/auth-client";
 
 export default function ConnectYoutube({
-    youtubeChannel,
+  youtubeChannel,
 }: {
-    youtubeChannel: {
-        title: string;
-    } | null;
+  youtubeChannel: {
+    title: string;
+  } | null;
 }) {
-    const router = useRouter();
-    const searchParams = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string>("");
-    const [showDisconnected, setShowDisconnected] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+  const [showDisconnected, setShowDisconnected] = useState<boolean>(false);
 
-    const isYoutbeConnected = !!youtubeChannel;
+  const isYoutubeConnected = !!youtubeChannel;
 
-    useEffect(() => {
-        if (!showDisconnected) return;
+  useEffect(() => {
+    if (!showDisconnected) return;
 
-        const timer = setTimeout(() => {
-            setShowDisconnected(false);
-        }, 60_000);
-        return () => clearTimeout(timer);
-    }, [showDisconnected]);
+    const timer = setTimeout(() => {
+      setShowDisconnected(false);
+    }, 60_000);
+    return () => clearTimeout(timer);
+  }, [showDisconnected]);
 
+  async function handleSaveChannel() {
+    setLoading(true);
+    setError("");
+
+    try {
+      await axios.post("/api/connect/youtube");
+
+      router.replace("/connect");
+      router.refresh();
+    } catch (err: unknown) {
+      if (axios.isAxiosError<{ error?: string }>(err)) {
+        setError(err.response?.data?.error || "Failed to connect YouTube");
+      } else {
+        setError("Failed to connect YouTube");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 }
