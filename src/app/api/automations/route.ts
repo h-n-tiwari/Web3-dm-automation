@@ -74,6 +74,12 @@ export const POST = withWalletAuth(async (req, session): Promise<Response> => {
         });
         return !!bot;
       },
+      youtube: async () => {
+        const channel = await prisma.youtubeChannel.findUnique({
+          where: { userId },
+        });
+        return !!channel;
+      }
     };
 
     const checkConnected = platformChecks[platform];
