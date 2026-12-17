@@ -145,6 +145,7 @@ export default function AutomationsList({
           >
             <option value="twitter">Twitter / X</option>
             <option value="telegram">Telegram</option>
+            <option value="youtube">YouTube</option>
           </select>
 
           <textarea
