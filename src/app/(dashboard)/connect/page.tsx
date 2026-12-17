@@ -1,15 +1,14 @@
 import { Suspense } from "react";
 import ConnectAccounts from "@/components/connect-accounts";
 import ConnectTelegram from "@/components/connect-telegram";
+import ConnectYoutube from "@/components/connect-youtube";
 import { prisma } from "@/server/prisma";
 import { requirePageSession } from "@/server/utils/page-auth";
 
 export default function ConnectPage() {
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-bold">
-        Connect Accounts
-      </h1>
+      <h1 className="mb-2 text-2xl font-bold">Connect Accounts</h1>
 
       <p className="mb-8 text-gray-400">
         Link your social accounts to enable automations.
@@ -36,16 +35,16 @@ async function ConnectedAccountsPanel() {
       <Suspense fallback={<ConnectionSkeleton />}>
         <TelegramContent userId={userId} />
       </Suspense>
+
+      <Suspense fallback={<ConnectionSkeleton />}>
+        <YoutubeContent userId={userId} />
+      </Suspense>
     </div>
   );
 }
 
 // Twitter
-async function TwitterContent({
-  userId,
-}: {
-  userId: string;
-}) {
+async function TwitterContent({ userId }: { userId: string }) {
   const twitterAccount = await prisma.account.findFirst({
     where: {
       userId,
@@ -56,19 +55,11 @@ async function TwitterContent({
     },
   });
 
-  return (
-    <ConnectAccounts
-      isTwitterConnected={!!twitterAccount}
-    />
-  );
+  return <ConnectAccounts isTwitterConnected={!!twitterAccount} />;
 }
 
 // Telegram
-async function TelegramContent({
-  userId,
-}: {
-  userId: string;
-}) {
+async function TelegramContent({ userId }: { userId: string }) {
   const telegramBot = await prisma.telegramBot.findUnique({
     where: {
       userId,
@@ -79,6 +70,20 @@ async function TelegramContent({
   });
 
   return <ConnectTelegram telegramBot={telegramBot} />;
+}
+
+// YouTube
+async function YoutubeContent({ userId }: { userId: string }) {
+  const youtubeChannel = await prisma.youtubeChannel.findUnique({
+    where: {
+      userId,
+    },
+    select: {
+      title: true,
+    },
+  });
+
+  return <ConnectYoutube youtubeChannel={youtubeChannel} />;
 }
 
 // Reusable loading skeleton
