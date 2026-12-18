@@ -25,11 +25,30 @@ export const GET = async (req: Request): Promise<Response> => {
                         automations: {
                             where: { platform: "youtube", isActive: true },
                             select: { id: true, trigger: true, dmMessage: true },
-                        }
-                    }
-                }
-            }
-        })
+                        },
+                    },
+                },
+            },
+        });
+
+        let totalReplies = 0;
+
+        for (const channel of channels) {
+            const { user } = channel;
+
+            // Skip if no active automations or no linked account
+            if (!user.automations.length || !user.accounts.length) continue;
+            
+            const accountId = user.accounts[0].accountId;
+
+            // Get a fresh access token (refreshes automatically if expired)
+            const accessToken = await refreshGoogleAccessToken(accountId).catch(
+                () => null,
+            );
+
+            if (!accessToken) continue;
+
+        }
 
     }
 }
