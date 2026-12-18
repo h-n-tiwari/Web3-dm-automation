@@ -4,6 +4,7 @@ import { requireWalletPage } from "@/server/utils/page-auth";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import DashboardLoading from "./loading";
+import { FaXTwitter } from "react-icons/fa6";
 
 export default async function DashboardPage() {
   const t = await getTranslations("Dashboard");
@@ -61,8 +62,8 @@ async function DashboardContent() {
 
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 text-sm font-bold text-gray-950">
-              X
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 text-white text-lg">
+              <FaXTwitter />
             </div>
             <div>
               <p className="font-medium">Twitter / X</p>

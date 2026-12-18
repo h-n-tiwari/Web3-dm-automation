@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import axios from "axios";
+import { FaXTwitter, FaTelegram } from "react-icons/fa6";
+import { FaYoutube } from "react-icons/fa";
 
 interface Automation {
   id: string;
@@ -20,6 +22,12 @@ function getErrorMessage(error: unknown, fallback: string): string {
   }
   return fallback;
 }
+
+const platformIcon: Record<string, React.ReactNode> = {
+  twitter: <FaXTwitter className="text-sky-400" />,
+  telegram: <FaTelegram className="text-sky-400" />,
+  youtube: <FaYoutube className="text-red-500" />,
+};
 
 export default function AutomationsList({
   initialAutomations,
@@ -138,15 +146,23 @@ export default function AutomationsList({
             className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
-          <select
-            value={platform}
-            onChange={(e) => setPlatform(e.target.value)}
-            className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
-          >
-            <option value="twitter">Twitter / X</option>
-            <option value="telegram">Telegram</option>
-            <option value="youtube">YouTube</option>
-          </select>
+          <div className="flex flex-col gap-1">
+            <select
+              value={platform}
+              onChange={(e) => setPlatform(e.target.value)}
+              className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
+            >
+              <option value="twitter">Twitter / X</option>
+              <option value="telegram">Telegram</option>
+              <option value="youtube">YouTube</option>
+            </select>
+            <span className="flex items-center gap-1 text-sm text-muted pl-1">
+              {platformIcon[platform]}{" "}
+              {platform === "twitter"
+                ? "Twitter / X"
+                : platform.charAt(0).toUpperCase() + platform.slice(1)}
+            </span>
+          </div>
 
           <textarea
             placeholder="DM to send..."
@@ -180,7 +196,10 @@ export default function AutomationsList({
               className="flex items-center justify-between rounded-xl border border-card-border bg-card-bg p-5"
             >
               <div>
-                <p className="font-medium">{automation.name}</p>
+                <p className="font-medium flex items-center gap-1">
+                  {platformIcon[automation.platform]}
+                  {automation.name}
+                </p>
                 <p className="mt-1 text-sm text-muted">
                   Trigger:{" "}
                   <span className="text-foreground">{automation.trigger}</span>

@@ -4,6 +4,7 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import StatusIndicator from "@/components/status-indicator";
+import { FaTelegram } from "react-icons/fa6";
 
 export default function ConnectTelegram({
   telegramBot,
@@ -86,8 +87,8 @@ export default function ConnectTelegram({
       <div className="flex items-center justify-between">
         {/* Account Info */}
         <div className="flex items-center gap-4">
-          <div className="flex size-10 items-center justify-center rounded-full bg-sky-500 font-bold text-white">
-            TG
+          <div className="flex size-10 items-center justify-center rounded-full bg-sky-500 text-white text-xl">
+            <FaTelegram />
           </div>
 
           <div>

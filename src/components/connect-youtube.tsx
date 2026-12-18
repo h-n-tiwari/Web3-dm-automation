@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import StatusIndicator from "@/components/status-indicator";
 import { authClient } from "@/lib/auth-client";
+import { FaYoutube } from "react-icons/fa";
 
 export default function ConnectYoutube({
   youtubeChannel,
@@ -109,8 +110,8 @@ export default function ConnectYoutube({
       <div className="flex items-center justify-between">
         {/* Account Info */}
         <div className="flex items-center gap-4">
-          <div className="flex size-10 items-center justify-center rounded-full bg-red-600 font-bold text-white">
-            YT
+          <div className="flex size-10 items-center justify-center rounded-full bg-red-600 text-white text-xl">
+            <FaYoutube />
           </div>
 
           <div>
