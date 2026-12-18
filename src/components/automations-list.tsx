@@ -24,7 +24,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 const platformIcon: Record<string, React.ReactNode> = {
-  twitter: <FaXTwitter className="text-sky-400" />,
+  twitter: <FaXTwitter className="text-foreground" />,
   telegram: <FaTelegram className="text-sky-400" />,
   youtube: <FaYoutube className="text-red-500" />,
 };
@@ -44,7 +44,9 @@ export default function AutomationsList({
   const [name, setName] = useState<string>("");
   const [trigger, setTrigger] = useState<string>("");
   const [dmMessage, setDmMessage] = useState<string>("");
-  const [platform, setPlatform] = useState<string>("twitter");
+  const [platform, setPlatform] = useState<string>("Select Platform");
+  const [showPlatformDropdown, setShowPlatformDropdown] =
+    useState<boolean>(false);
 
   // CREATE - POST
   async function handleCreate(e: React.FormEvent<HTMLFormElement>) {
@@ -124,7 +126,7 @@ export default function AutomationsList({
       {showForm && (
         <form
           onSubmit={handleCreate}
-          className="mb-8 rounded-xl border border-card-border bg-card-bg p-6 flex flex-col gap-4"
+          className="mb-8 rounded-xl border border-card-border bg-card-bg p-6 flex flex-col gap-4 overflow-visible"
         >
           <h2 className="text-lg font-semibold">New Automation</h2>
 
@@ -146,22 +148,47 @@ export default function AutomationsList({
             className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground placeholder:text-muted focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
           />
 
-          <div className="flex flex-col gap-1">
-            <select
-              value={platform}
-              onChange={(e) => setPlatform(e.target.value)}
-              className="rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400"
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setShowPlatformDropdown(!showPlatformDropdown)}
+              className="flex w-full items-center justify-between rounded-lg border border-gray-500 bg-background px-4 py-2 text-sm text-foreground"
             >
-              <option value="twitter">Twitter / X</option>
-              <option value="telegram">Telegram</option>
-              <option value="youtube">YouTube</option>
-            </select>
-            <span className="flex items-center gap-1 text-sm text-muted pl-1">
-              {platformIcon[platform]}{" "}
-              {platform === "twitter"
-                ? "Twitter / X"
-                : platform.charAt(0).toUpperCase() + platform.slice(1)}
-            </span>
+              <span className="flex items-center gap-2">
+                {platformIcon[platform]}
+                {platform === "twitter"
+                  ? "Twitter / X"
+                  : platform.charAt(0).toUpperCase() + platform.slice(1)}
+              </span>
+              <span>{showPlatformDropdown ? "▲" : "▼"}</span>
+            </button>
+
+            {showPlatformDropdown && (
+              <div className="absolute z-10 mt-1 w-full rounded-lg border border-card-border bg-card-bg shadow-lg">
+                {[
+                  { value: "twitter", label: "Twitter / X" },
+                  { value: "telegram", label: "Telegram" },
+                  { value: "youtube", label: "YouTube" },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => {
+                      setPlatform(opt.value);
+                      setShowPlatformDropdown(false);
+                    }}
+                    className={`flex w-full items-center gap-2 px-4 py-2 text-sm transition hover:bg-foreground/10 ${
+                      platform === opt.value
+                        ? "text-indigo-400"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {platformIcon[opt.value]}
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <textarea
