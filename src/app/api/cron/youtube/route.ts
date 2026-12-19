@@ -71,12 +71,16 @@ export const GET = async (req: Request): Promise<Response> => {
 
           if (alreadySeen) continue;
 
-          // Reply to the comment
-          await replyToYoutubeComment(
+          // Reply to the comment - only mark seen if it succeeded
+          const replied = await replyToYoutubeComment(
             accessToken,
             comment.commentId,
             automation.dmMessage,
-          ).catch(() => null); // swallow — don't let one failed reply kill the loop
+          )
+            .then(() => true)
+            .catch(() => false);
+
+          if (!replied) break;
 
           // Mark as seen — swallow unique conflicts (two cron runs overlapping)
           await prisma.youtubeSeenComment
