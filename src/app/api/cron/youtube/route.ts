@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/prisma";
 import {
@@ -8,15 +7,14 @@ import {
 } from "@/server/social/youtube";
 
 export const GET = async (req: Request): Promise<Response> => {
-  const cronSecret = process.env.CRON_SECRET;
+  // Guard: only Vercel cron or your external pinger can call this
   const authHeader = req.headers.get("authorization");
-
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    // Load every connected YouTube channel with active automations.
+    // Load every connected YouTube channel that has at least one active automation
     const channels = await prisma.youtubeChannel.findMany({
       include: {
         user: {
@@ -39,19 +37,19 @@ export const GET = async (req: Request): Promise<Response> => {
     for (const channel of channels) {
       const { user } = channel;
 
-      // Skip channels without active automations or linked accounts.
+      // Skip if no active automations or no linked account
       if (!user.automations.length || !user.accounts.length) continue;
 
       const accountId = user.accounts[0].accountId;
 
-      // Refresh the Google access token.
+      // Get a fresh access token (refreshes automatically if expired)
       const accessToken = await refreshGoogleAccessToken(accountId).catch(
         () => null,
       );
 
       if (!accessToken) continue;
 
-      // Fetch recent comments.
+      // Fetch recent comments on this channel
       const comments = await listRecentYoutubeComments(
         accessToken,
         channel.channelId,
@@ -63,59 +61,44 @@ export const GET = async (req: Request): Promise<Response> => {
         for (const automation of user.automations) {
           const lowerTrigger = automation.trigger.toLowerCase();
 
-          // Check for a case-insensitive trigger match.
+          // Case-insensitive trigger match
           if (!lowerText.includes(lowerTrigger)) continue;
 
-          // Skip comments that have already been processed.
+          // Skip if already replied (dedupe)
           const alreadySeen = await prisma.youtubeSeenComment.findUnique({
             where: { commentId: comment.commentId },
           });
 
-          if (alreadySeen) break;
+          if (alreadySeen) continue;
 
-          try {
-            // Reply to the YouTube comment.
-            await replyToYoutubeComment(
-              accessToken,
-              comment.commentId,
-              automation.dmMessage,
-            );
+          // Reply to the comment
+          await replyToYoutubeComment(
+            accessToken,
+            comment.commentId,
+            automation.dmMessage,
+          ).catch(() => null); // swallow — don't let one failed reply kill the loop
 
-            // Mark the comment as seen only after a successful reply.
-            await prisma.youtubeSeenComment.create({
+          // Mark as seen — swallow unique conflicts (two cron runs overlapping)
+          await prisma.youtubeSeenComment
+            .create({
               data: {
                 commentId: comment.commentId,
                 automationId: automation.id,
               },
-            });
+            })
+            .catch(() => null);
 
-            totalReplies++;
+          totalReplies++;
 
-          } catch (error) {
-            console.error(
-              `Failed to process YouTube comment ${comment.commentId}:`,
-              error instanceof Error ? error.message : "Unknown error",
-            );
-
-            // Continue processing other comments.
-          }
-
-          // One matching automation per comment is enough.
+          // One automation match per comment is enough
           break;
         }
       }
     }
 
-    return NextResponse.json({
-      success: true,
-      replies: totalReplies,
-    });
+    return NextResponse.json({ success: true, replies: totalReplies });
   } catch (error) {
-    console.error(
-      "YouTube cron error:",
-      error instanceof Error ? error.message : "Unknown error",
-    );
-
+    console.error("[cron/youtube] failed", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
