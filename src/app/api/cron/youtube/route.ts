@@ -101,8 +101,8 @@ export const GET = async (req: Request): Promise<Response> => {
     }
 
     return NextResponse.json({ success: true, replies: totalReplies });
-  } catch (error) {
-    console.error("[cron/youtube] failed", error);
+  } catch (err) {
+    console.error("Failed to process YouTube comment:", err);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
