@@ -1,11 +1,11 @@
+
 {
-  "crons": [
-    {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "youtube-comments": {
       "path": "/api/cron/youtube",
-      "schedule": "*/30 * * * *"
+      "schedule": "*/30 * * * *",
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
-
-
-
