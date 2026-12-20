@@ -4,7 +4,7 @@
   "schedules": {
     "youtube-comments": {
       "path": "/api/cron/youtube",
-      "schedule": "*/30 * * * *",
+      "schedule": "*/15 * * * *",
       "requestMethod": "GET"
     }
   }
