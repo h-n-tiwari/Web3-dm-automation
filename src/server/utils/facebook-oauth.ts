@@ -1,0 +1,63 @@
+import { randomBytes } from "node:crypto";
+import { encryptToken } from "@/server/utils/encryption";
+
+export const FACEBOOK_CALLBACK_PATH = "/api/connect/facebook/callback";
+
+export const FACEBOOK_STATE_COOKIE = "facebook_oauth_state";
+
+export const FACEBOOK_STATE_MAX_AGE = 600;
+
+export function getFacebookRedirectUri(): URL {
+  const baseUrl = process.env.BETTER_AUTH_URL;
+
+  if (!baseUrl) {
+    throw new Error("BETTER_AUTH_URL is not configured");
+  }
+
+  const redirectUrl = new URL(FACEBOOK_CALLBACK_PATH, baseUrl);
+
+  // Enforce HTTPS
+  if (redirectUrl.protocol !== "https:") {
+    throw new Error("Facebook OAuth requires the HTTPS deployment");
+  }
+
+  return redirectUrl;
+}
+
+export function createFacebookAuthRequest(userId: string, sessionId: string) {
+  const appId = process.env.META_APP_ID;
+  const configId = process.env.META_FACEBOOK_CONFIG_ID;
+
+  if (!appId || !configId) {
+    throw new Error("Facebook OAuth is not configured");
+  }
+
+  const redirectUrl = getFacebookRedirectUri();
+
+  // Generate the OAuth state
+  const state = randomBytes(32).toString("hex");
+
+  // Encrypting the OAuth state
+  const encryptedState = encryptToken(
+    JSON.stringify({
+      purpose: "facebook-oauth",
+      state,
+      userId,
+      sessionId,
+      expiresAt: Date.now() + FACEBOOK_STATE_MAX_AGE * 1000,
+    }),
+  );
+
+  // Created the facebook authorization URL
+  const url = new URL("https://www.facebook.com/v26.0/dialog/oauth");
+
+  // Adding query parameters
+  url.searchParams.set("client_id", appId);
+  url.searchParams.set("config_id", configId);
+  url.searchParams.set("redirect_url", redirectUrl.toString());
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("override_default_response_type", "true");
+  url.searchParams.set("state", state);
+
+  return { url, encryptedState, redirectUrl};
+}
