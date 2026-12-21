@@ -54,7 +54,7 @@ export function createFacebookAuthRequest(userId: string, sessionId: string) {
   // Adding query parameters
   url.searchParams.set("client_id", appId);
   url.searchParams.set("config_id", configId);
-  url.searchParams.set("redirect_url", redirectUrl.toString());
+  url.searchParams.set("redirect_uri", redirectUrl.toString());
   url.searchParams.set("response_type", "code");
   url.searchParams.set("override_default_response_type", "true");
   url.searchParams.set("state", state);
