@@ -115,3 +115,41 @@ export function verifyFacebookOAuthState(
     return false;
   }
 }
+
+export async function exchangeFacebookCode(code: string): Promise<string> {
+  const appId = process.env.META_APP_ID;
+  const appSecret = process.env.META_APP_SECRET;
+
+  if (!appId || !appSecret || !code) {
+    throw new Error("Facebook token exchange is not configured");
+  }
+
+  try {
+    // Making the access token request
+    const { data } = await axios.post<{
+      access_token?: string;
+    }>(
+      "https://graph.facebook.com/v26.0/oauth/access_token",
+      new URLSearchParams({
+        grant_type: "authorization_code",
+        client_id: appId,
+        client_secret: appSecret,
+        redirect_uri: getFacebookRedirectUri().toString(),
+        code,
+      }),
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        timeout: 10_000,
+        maxRedirects: 0,
+      },
+    );
+    if (typeof data?.access_token !== "string" || !data.access_token) {
+      throw new Error("Invalid Facebook token response");
+    }
+    return data.access_token;
+  } catch {
+    throw new Error("Facebook authorization code exchange failed");
+  }
+}
