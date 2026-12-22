@@ -88,7 +88,7 @@ export const GET = withWalletAuth(async (req, session) => {
     if (params.has("error") || !code) {
       return finalize(
         NextResponse.json(
-          { error: "Facebook authorization unsuccessful" },
+          { error: "Facebook authorization Unsuccessful" },
           { status: 400 },
         ),
       );
