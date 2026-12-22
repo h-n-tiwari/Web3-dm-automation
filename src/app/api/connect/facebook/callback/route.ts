@@ -38,6 +38,79 @@ function finalize(response: NextResponse, keepPending = false) {
   // Security headers
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
-  
+
   return response;
 }
+
+export const GET = withWalletAuth(async (req, session) => {
+  // Validating the callback origin
+  const redirectUri = getFacebookRedirectUri();
+  const requestUrl = new URL(req.url);
+
+  if (requestUrl.origin !== redirectUri.origin) {
+    return finalize(
+      NextResponse.json({ error: "Invalid callback origin" }, { status: 400 }),
+    );
+  }
+
+  // Extracting the query parameters
+  const params = requestUrl.searchParams;
+  const state = params.get("state") ?? "";
+  const code = params.get("code");
+
+  // Reading the encrypted state cookie
+  const cookieStore = await cookies();
+
+  const encryptedState = cookieStore.get(FACEBOOK_STATE_COOKIE)?.value ?? "";
+
+  // Verifying the OAuth state
+  const isValid = verifyFacebookOAuthState(
+    encryptedState,
+    state,
+    session.user.id,
+    session.session.id,
+  );
+
+  if (!isValid) {
+    return finalize(
+      NextResponse.json(
+        { error: "Invalid on expired OAuth state" },
+        { status: 403 },
+      ),
+    );
+  }
+
+  // Checking whether authorization succeeded
+  if (params.has("error") || !code) {
+    return finalize(
+      NextResponse.json(
+        { error: "Facebook authorization unsuccessful" },
+        { status: 400 },
+      ),
+    );
+  }
+
+  // Exchanging the authorization code
+  const userAccessToken = await exchangeFacebookCode(code);
+
+  // Creating the pending connection
+  const pendingConnection = encryptToken(
+    JSON.stringify({
+      purpose: "facebook-page-selection",
+      userId: session.user.id,
+      sessionId: session.session.id,
+      userAccessToken: userAccessToken,
+      expiresAt: Date.now() + 600 * 1000,
+    }),
+  );
+
+  // Checking the cookie size
+  if (pendingConnection.length > 3500) {
+    throw new Error("Pending connection exceeds cookie limit");
+  }
+
+
+
+
+
+});
