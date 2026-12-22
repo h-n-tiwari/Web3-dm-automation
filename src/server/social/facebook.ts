@@ -20,6 +20,18 @@ type FacebookPage = {
   accesstoken: string;
 };
 
+type MetaPagesResponse = {
+  data: {
+    id: string;
+    name: string;
+    access_token?: string;
+  }[];
+  paging?: {
+    next?: string;
+    cursors?: { after?: string };
+  };
+};
+
 export async function sendFacebookDM({
   pageId,
   pageAccessToken,
@@ -100,3 +112,58 @@ export async function getLongLivedFacebookUserToken(
   return data.access_token;
 }
 
+export async function getFacebookPages(
+  userAccessToken: string,
+): Promise<FacebookPage[]> {
+  const pages = new Map<string, FacebookPage>();
+  const visitedCursors = new Set<string>();
+  const signal = AbortSignal.timeout(12_000);
+
+  let after: string | undefined;
+
+  do {
+    const { data } = await axios.get<MetaPagesResponse>(
+      `${GRAPH_API_BASE_URL}/me/accounts`,
+      {
+        params: { fields: "id,name,access_token", limit: 100, after },
+        headers: { Authorization: `Bearer ${userAccessToken}` },
+        signal,
+        maxRedirects: 0,
+      },
+    );
+
+    // Validating the response
+    if (!Array.isArray(data?.data)) {
+      throw new Error("Invalid Facebook Pages response");
+    }
+
+    // Iterating through Facebook Pages
+    for (const page of data.data) {
+      if (
+        typeof page.id === "string" &&
+        /^\d+$/.test(page.id) &&
+        typeof page.name === "string" &&
+        page.name &&
+        typeof page.access_token === "string" &&
+        page.access_token
+      ) {
+        // Storing valid Pages
+        pages.set(page.id, {
+          id: page.id,
+          name: page.name,
+          accesstoken: page.access_token,
+        });
+      }
+    }
+
+    after = data.paging?.next ? data.paging.cursors?.after : undefined;
+
+    if (data.paging?.next && (!after || visitedCursors.has(after))) {
+      throw new Error("Invalid Facebook Pages pagination");
+    }
+
+    if (after) visitedCursors.add(after);
+  } while (after);
+
+  return [...pages.values()];
+}
