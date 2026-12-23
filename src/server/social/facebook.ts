@@ -17,7 +17,7 @@ type FacebookSendResponse = {
 type FacebookPage = {
   id: string;
   name: string;
-  accesstoken: string;
+  accessToken: string;
 };
 
 type MetaPagesResponse = {
@@ -151,7 +151,7 @@ export async function getFacebookPages(
         pages.set(page.id, {
           id: page.id,
           name: page.name,
-          accesstoken: page.access_token,
+          accessToken: page.access_token,
         });
       }
     }
