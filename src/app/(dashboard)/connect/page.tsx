@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import ConnectAccounts from "@/components/connect-accounts";
 import ConnectTelegram from "@/components/connect-telegram";
 import ConnectYoutube from "@/components/connect-youtube";
+import ConnectFacebook from "@/components/connect-facebook";
 import { prisma } from "@/server/prisma";
 import { requirePageSession } from "@/server/utils/page-auth";
 
@@ -38,6 +39,10 @@ async function ConnectedAccountsPanel() {
 
       <Suspense fallback={<ConnectionSkeleton />}>
         <YoutubeContent userId={userId} />
+      </Suspense>
+
+      <Suspense fallback={<ConnectionSkeleton />}>
+        <FacebookContent userId={userId} />
       </Suspense>
     </div>
   );
@@ -84,6 +89,16 @@ async function YoutubeContent({ userId }: { userId: string }) {
   });
 
   return <ConnectYoutube youtubeChannel={youtubeChannel} />;
+}
+
+// Facebook
+async function FacebookContent({ userId }: { userId: string }) {
+  const facebookPage = await prisma.facebookPage.findUnique({
+    where: { userId },
+    select: { name: true },
+  });
+
+  return <ConnectFacebook facebookPage={facebookPage} />;
 }
 
 // Reusable loading skeleton
