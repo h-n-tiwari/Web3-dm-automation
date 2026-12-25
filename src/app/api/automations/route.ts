@@ -79,7 +79,14 @@ export const POST = withWalletAuth(async (req, session): Promise<Response> => {
           where: { userId },
         });
         return !!channel;
-      }
+      },
+      facebook: async () => {
+        const page = await prisma.facebookPage.findUnique({
+          where: { userId },
+          select: { id: true },
+        });
+        return !!page;
+      },
     };
 
     const checkConnected = platformChecks[platform];
