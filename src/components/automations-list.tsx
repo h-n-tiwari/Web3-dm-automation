@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import axios from "axios";
-import { FaXTwitter, FaTelegram } from "react-icons/fa6";
+import { FaXTwitter, FaTelegram, FaFacebookMessenger } from "react-icons/fa6";
 import { FaYoutube } from "react-icons/fa";
 
 interface Automation {
@@ -27,6 +27,7 @@ const platformIcon: Record<string, React.ReactNode> = {
   twitter: <FaXTwitter className="text-foreground" />,
   telegram: <FaTelegram className="text-sky-400" />,
   youtube: <FaYoutube className="text-red-500" />,
+  facebook: <FaFacebookMessenger className="text-blue-500" />,
 };
 
 export default function AutomationsList({
@@ -158,6 +159,8 @@ export default function AutomationsList({
                 {platformIcon[platform]}
                 {platform === "twitter"
                   ? "Twitter / X"
+                  : platform === "facebook"
+                  ? "Facebook Messenger"
                   : platform.charAt(0).toUpperCase() + platform.slice(1)}
               </span>
               <span>{showPlatformDropdown ? "▲" : "▼"}</span>
@@ -169,6 +172,7 @@ export default function AutomationsList({
                   { value: "twitter", label: "Twitter / X" },
                   { value: "telegram", label: "Telegram" },
                   { value: "youtube", label: "YouTube" },
+                  { value: "facebook", label: "Facebook Messenger" },
                 ].map((opt) => (
                   <button
                     key={opt.value}
