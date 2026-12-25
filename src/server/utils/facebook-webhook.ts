@@ -36,11 +36,9 @@ export function getFacebookIncomingMessages(
   payload: unknown,
 ): FacebookIncomingMessage[] {
   const body = asObject(payload);
-  const messages:FacebookIncomingMessage[] = [];
+  const messages: FacebookIncomingMessage[] = [];
 
-  if (body?.object !== "page" || 
-    !Array.isArray(body.entry)
-  ) {
+  if (body?.object !== "page" || !Array.isArray(body.entry)) {
     return messages;
   }
 
@@ -48,53 +46,56 @@ export function getFacebookIncomingMessages(
     const entry = asObject(rawEntry);
     const pageId = entry?.id;
 
-    if (typeof pageId !== "string" ||
-        !/^\d+$/.test(pageId) ||
-        !Array.isArray(entry?.messaging)
-    ) continue;
+    if (
+      typeof pageId !== "string" ||
+      !/^\d+$/.test(pageId) ||
+      !Array.isArray(entry?.messaging)
+    )
+      continue;
 
     for (const rawEvent of entry.messaging) {
-        const event = asObject(rawEvent);
-        const message = asObject(event?.message);
+      const event = asObject(rawEvent);
+      const message = asObject(event?.message);
 
-        const senderId = asObject(event?.sender)?.id;
-        const recipientId = asObject(event?.recipient)?.id;
-        const timestamp = event?.timestamp;
-        const messageId = message?.mid;
-        const text = message?.text;
+      const senderId = asObject(event?.sender)?.id;
+      const recipientId = asObject(event?.recipient)?.id;
+      const timestamp = event?.timestamp;
+      const messageId = message?.mid;
+      const text = message?.text;
 
-        if (
-            // different situations ? 
-// a. automation sends a message
-// b. message was deleted
-// c. sender ID is invalid
-// d. sender is my own page
-// e. recipient is a different page
-// f. message doesn't have a valid ID
-// g. no text
-// h. timestamp is invalid
-            message?.is_echo === true ||
-            message?.is_deleted === true ||
-            typeof senderId !== "string" ||
-            !/^\d+$/.test(senderId) ||
-            senderId === pageId ||
-            recipientId !== pageId ||
-            typeof messageId !== "string" ||
-            !messageId.trim() ||
-            typeof text !== "string" ||
-            !text.trim() ||
-            typeof timestamp !== "number" ||
-            !Number.isSafeInteger(timestamp) ||
-            timestamp <= 0
-        ) continue;
+      if (
+        // different situations ?
+        // a. automation sends a message
+        // b. message was deleted
+        // c. sender ID is invalid
+        // d. sender is my own page
+        // e. recipient is a different page
+        // f. message doesn't have a valid ID
+        // g. no text
+        // h. timestamp is invalid
+        message?.is_echo === true ||
+        message?.is_deleted === true ||
+        typeof senderId !== "string" ||
+        !/^\d+$/.test(senderId) ||
+        senderId === pageId ||
+        recipientId !== pageId ||
+        typeof messageId !== "string" ||
+        !messageId.trim() ||
+        typeof text !== "string" ||
+        !text.trim() ||
+        typeof timestamp !== "number" ||
+        !Number.isSafeInteger(timestamp) ||
+        timestamp <= 0
+      )
+        continue;
 
-        messages.push({
-            pageId,
-            senderId,
-            messageId,
-            text,
-            timestamp
-        });
+      messages.push({
+        pageId,
+        senderId,
+        messageId,
+        text,
+        timestamp,
+      });
     }
   }
   return messages;
