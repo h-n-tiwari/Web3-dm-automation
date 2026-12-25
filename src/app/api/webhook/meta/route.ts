@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getFacebookIncomingMessages } from "@/server/utils/facebook-webhook";
+import { processFacebookMessage } from "@/server/utils/process-facebook-message";
 
 function safeEqual(a: string, b: string): boolean {
   const x = Buffer.from(a);
@@ -57,6 +59,37 @@ export async function POST(req: NextRequest): Promise<Response> {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  // Event processing will be added in the next phase.
-  return new Response("EVENT_RECEIVED", { status: 200 });
+  // converting the raw data ?
+  // incoming JSON is invalid ?
+  // declaring payload outside the try block ?
+  // extracting the incoming messages ?
+  // process every message ?
+  // telling Facebook that i received the event ?
+  // something goes wrong during processing ?
+
+  let payload: unknown;
+
+  try {
+    payload = JSON.parse(body.toString("utf-8"));
+  } catch {
+    return new NextResponse("Invalid JSON", {
+      status: 400,
+    });
+  }
+
+  try {
+    const messages = getFacebookIncomingMessages(payload);
+
+    for (const message of messages) {
+      await processFacebookMessage(message);
+    }
+
+    return new Response("EVENT_RECEIVED", { status: 200 });
+  } catch {
+    console.error("[meta-webhook] Processing failed");
+
+    return new NextResponse("Internal server Error", {
+      status: 500,
+    });
+  }
 }
