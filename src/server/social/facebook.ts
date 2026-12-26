@@ -73,6 +73,15 @@ export async function sendFacebookDM({
     return data;
   } catch (err) {
     if (axios.isAxiosError(err)) {
+      const metaError = err.response?.data as
+        { error?: { code?: number; error_subcode?: number } } | undefined;
+
+      console.error("[facebook-send] Meta request failed", {
+        status: err.response?.status,
+        code: metaError?.error?.code,
+        subcode: metaError?.error?.error_subcode,
+      });
+
       throw new Error("Facebook Messenger API request failed");
     }
 
