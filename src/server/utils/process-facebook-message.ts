@@ -95,16 +95,18 @@ export async function processFacebookMessage(
       recipientId: senderId,
       message: automation.dmMessage,
     });
-  } catch (error) {
+  } catch {
     await prisma.facebookMessageReceipt.update({
       where,
       data: { status: "FAILED" },
     });
 
-    console.error(
-      "[facebook-webhook] Reply failed:",
-      error instanceof Error ? error.message : "Unknown error",
-    );
+    console.error("[facebook-webhook] Reply not confirmed");
     return;
   }
+
+  await prisma.facebookMessageReceipt.update({
+    where,
+    data: { status: "SENT" },
+  });
 }
