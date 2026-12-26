@@ -106,4 +106,4 @@ export async function processFacebookMessage(
     error instanceof Error ? error.message : "Unknown error",
   );
   return;
-}
+}}
